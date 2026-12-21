@@ -12,6 +12,7 @@
 - [Architecture Overview](#architecture-overview)
 - [Layer Responsibilities](#layer-responsibilities)
 - [Project and Folder Structure](#project-and-folder-structure)
+- [Visual Studio + Unity Setup](#visual-studio--unity-setup)
 - [Development Roadmap](#development-roadmap)
 
 ---
@@ -150,6 +151,19 @@ rambo-game/
 ├── .gitignore                       # Unity ignore rules (Library/, Temp/, Build/)
 └── README.md                        # Project overview, architecture & roadmap
 ```
+
+---
+
+## Visual Studio + Unity Setup
+
+1. Install **Visual Studio Community** with the **Game development with Unity** workload (includes C#/.NET tooling and Visual Studio Tools for Unity).
+2. In Visual Studio, choose **Clone a repository** and enter:
+   ```text
+   https://github.com/kovsuny300-rgb/rambo-game.git
+   ```
+3. Open **Unity Hub** and initialize/link your Unity 2D (URP) project in this folder *(Unity will generate `Packages/` and `ProjectSettings/` automatically alongside the pre-created `Assets/` folders)*.
+4. In Unity, verify **Window → Package Manager → Visual Studio Editor** is installed, then go to **Edit → Preferences → External Tools** and set **External Script Editor** to **Microsoft Visual Studio** → **Regenerate project files**.
+5. Click **Assets → Open C# Project** (or double-click any script under `Assets/Scripts/`) to start coding and debugging in Visual Studio from [Issue #1](../../issues/1).
 
 ---
 
