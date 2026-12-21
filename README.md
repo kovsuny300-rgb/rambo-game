@@ -6,27 +6,20 @@
 
 ---
 
-## Technology & Framework Breakdown (100% Unity + C#)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/tech-stack-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./docs/tech-stack-light.svg" />
+  <img alt="Languages & Unity Stack Breakdown" src="./docs/tech-stack-light.svg" />
+</picture>
 
-```mermaid
-pie showData
-    title Unity 2D (URP) + C# Stack Share
-    "C# Gameplay, Combat & AI Scripts" : 42
-    "Unity 2D Physics, URP 2D & Cinemachine" : 20
-    "Unity 2D Tilemap, Rule Tiles & Prefabs" : 14
-    "Unity UI (UGUI / UI Toolkit) & Input System" : 12
-    "Audio Mixer, Particles & 2D Shader Graph" : 8
-    "C# JSON / PlayerPrefs & Build Pipeline" : 4
-```
-
-| Technology / Unity Framework | Share | Visual | Scope in Project | Linked Issues |
-|---|---:|---|---|---|
-| **C# Gameplay, Combat & AI Scripts** | **42%** | `████████░░` | Player state machine, `ScriptableObject` weapons, projectile pooling, enemy & boss AI | [#1](../../issues/1), [#2](../../issues/2), [#4](../../issues/4)–[#9](../../issues/9), [#11](../../issues/11) |
-| **Unity 2D Physics, URP 2D & Cinemachine** | **20%** | `████░░░░░░` | `Rigidbody2D` / raycasts, Pixel Perfect Camera, look-ahead, arena lock & screen shake | [#2](../../issues/2), [#3](../../issues/3), [#6](../../issues/6), [#8](../../issues/8) |
-| **Unity 2D Tilemap, Rule Tiles & Prefabs** | **14%** | `███░░░░░░░` | `TilemapCollider2D`, `PlatformEffector2D`, parallax layers, checkpoints, explosive barrels | [#10](../../issues/10), [#11](../../issues/11) |
-| **Unity UI (UGUI / UI Toolkit) & Input System** | **12%** | `██░░░░░░░░` | Event-driven HUD, menus, boss HP bar, pause/game-over, keyboard & gamepad actions | [#1](../../issues/1), [#12](../../issues/12) |
-| **Audio Mixer, Particle System & 2D Shader Graph** | **8%** | `██░░░░░░░░` | Master/Music/SFX channels, muzzle flashes, explosions, shell casings, hit-flash shader | [#13](../../issues/13) |
-| **C# JSON / `PlayerPrefs` & Build Pipeline** | **4%** | `█░░░░░░░░░` | High scores, unlocked stages, difficulty presets, Windows/Linux/macOS release builds | [#14](../../issues/14) |
+| Technology / Unity Framework | Share | Scope in Project | Linked Issues |
+|---|---:|---|---|
+| **C# Gameplay, Combat & AI Scripts** | **42.0%** | Player state machine, `ScriptableObject` weapons, projectile pooling, enemy & boss AI | [#1](../../issues/1), [#2](../../issues/2), [#4](../../issues/4)–[#9](../../issues/9), [#11](../../issues/11) |
+| **Unity 2D Physics, URP 2D & Cinemachine** | **20.0%** | `Rigidbody2D` / raycasts, Pixel Perfect Camera, look-ahead, arena lock & screen shake | [#2](../../issues/2), [#3](../../issues/3), [#6](../../issues/6), [#8](../../issues/8) |
+| **Unity 2D Tilemap, Rule Tiles & Prefabs** | **14.0%** | `TilemapCollider2D`, `PlatformEffector2D`, parallax layers, checkpoints, explosive barrels | [#10](../../issues/10), [#11](../../issues/11) |
+| **Unity UI (UGUI / UI Toolkit) & Input System** | **12.0%** | Event-driven HUD, menus, boss HP bar, pause/game-over, keyboard & gamepad actions | [#1](../../issues/1), [#12](../../issues/12) |
+| **Audio Mixer, Particle System & 2D Shader Graph** | **8.0%** | Master/Music/SFX channels, muzzle flashes, explosions, shell casings, hit-flash shader | [#13](../../issues/13) |
+| **C# JSON / `PlayerPrefs` & Build Pipeline** | **4.0%** | High scores, unlocked stages, difficulty presets, Windows/Linux/macOS release builds | [#14](../../issues/14) |
 
 ### Core Unity Packages
 - **Universal Render Pipeline (URP 2D)** + **2D Pixel Perfect Camera**
