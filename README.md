@@ -4,6 +4,9 @@
 
 > **Rambo: Angkor Forest** — 16-bit retro pixel-art run-and-gun featuring a **Khmer Krama commando hero** battling across a **Cambodian jungle forest & Angkor Wat 5-tower golden skyline**.
 
+### Play Live Online (16-Bit Web Edition)
+**[Play Rambo: Angkor Forest in your browser](https://kovsuny300-rgb.github.io/rambo-game/)** — deployed on GitHub Pages (keyboard, mouse & mobile touch controls).
+
 ### Quick Start in Unity 6 (1-Click Build & Play)
 1. Clone this repository (`git clone https://github.com/kovsuny300-rgb/rambo-game.git`) and open the folder in **Unity Hub → Add project from disk** with **Unity 6 LTS (`6000.0`)**.
 2. In Unity's top menu bar, click **`Tools → Rambo Angkor → Build All Scenes & Assets (16-Bit Pixel)`**.
