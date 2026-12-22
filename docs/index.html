@@ -1,0 +1,1932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>RAMBO: ANGKOR FOREST — 16-Bit Khmer Commando Run &amp; Gun</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: #0d0a0c;
+      color: #f5ecd7;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .shell {
+      width: 100%;
+      max-width: 980px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #171214;
+      border: 1px solid #4d3520;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .brand {
+      font-weight: 700;
+      color: #ffd640;
+      letter-spacing: 0.04em;
+    }
+    .links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .links a, .links button {
+      color: #faebc2;
+      background: #2b1a18;
+      border: 1px solid #754e2c;
+      border-radius: 4px;
+      padding: 4px 9px;
+      font: inherit;
+      font-size: 12px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .links a:hover, .links button:hover {
+      background: #591c18;
+      border-color: #ffd640;
+    }
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border: 2px solid #7a522a;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.75);
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(10, 7, 8, 0.76);
+      padding: 16px;
+      text-align: center;
+    }
+    .overlay.hidden { display: none; }
+    .modal {
+      width: min(440px, 94%);
+      background: rgba(18, 13, 14, 0.96);
+      border: 2px solid #b57c3a;
+      border-radius: 6px;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .modal h1, .modal h2 {
+      margin: 0;
+      color: #ffd640;
+      letter-spacing: 0.05em;
+    }
+    .modal h1 { font-size: clamp(18px, 3.2vw, 26px); }
+    .modal h2 { font-size: clamp(16px, 2.6vw, 21px); }
+    .sub {
+      font-size: 12px;
+      color: #e8dab8;
+      margin: 0;
+    }
+    .btn {
+      background: #8c201b;
+      color: #fff2c2;
+      border: 1px solid #d49642;
+      border-radius: 4px;
+      padding: 9px 12px;
+      font: 700 13px ui-monospace, monospace;
+      cursor: pointer;
+      letter-spacing: 0.03em;
+    }
+    .btn:hover { background: #b32822; border-color: #ffe066; }
+    .btn.sec { background: #291f1d; border-color: #7d5832; }
+    .btn.sec:hover { background: #3d2c28; }
+    .row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .row .btn { flex: 1; min-width: 120px; }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: #f0e4c8;
+    }
+    .slider-row input { flex: 1; accent-color: #ebad2e; }
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #171214;
+      border: 1px solid #3d2a1b;
+      border-radius: 6px;
+      font-size: 12px;
+      color: #d6c8a9;
+    }
+    .controls-bar b { color: #ffd640; }
+    .touch-pad {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 2px;
+    }
+    .touch-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tbtn {
+      width: 52px;
+      height: 48px;
+      border-radius: 8px;
+      border: 1px solid #8a5c2e;
+      background: #241918;
+      color: #ffebb8;
+      font: 700 12px ui-monospace, monospace;
+      touch-action: none;
+    }
+    .tbtn.fire { background: #8c201b; width: 62px; }
+    .tbtn:active { background: #b33822; }
+    @media (hover: none) and (pointer: coarse) {
+      .touch-pad { display: flex; }
+    }
+    .scores-list {
+      text-align: left;
+      font-size: 12px;
+      background: #120d0e;
+      border: 1px solid #4d3520;
+      padding: 8px 10px;
+      border-radius: 4px;
+      max-height: 140px;
+      overflow-y: auto;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="brand">RAMBO: ANGKOR FOREST · 16-BIT PIXEL EDITION</div>
+      <div class="links">
+        <button id="muteBtn" type="button">SOUND: ON</button>
+        <button id="pauseTopBtn" type="button">PAUSE (ESC)</button>
+        <a href="https://github.com/kovsuny300-rgb/rambo-game" target="_blank" rel="noopener">UNITY 6 + C# REPO</a>
+      </div>
+    </div>
+
+    <div class="stage-wrap">
+      <canvas id="game" width="320" height="180"></canvas>
+
+      <!-- MAIN MENU OVERLAY -->
+      <div id="menuOverlay" class="overlay">
+        <div class="modal">
+          <h1>RAMBO: ANGKOR FOREST</h1>
+          <p class="sub">16-BIT KHMER COMMANDO RUN &amp; GUN · CAMBODIAN JUNGLE &amp; ANGKOR WAT</p>
+          <button class="btn" id="btnStart1">START STAGE 1: ANGKOR JUNGLE FOREST</button>
+          <button class="btn sec" id="btnStart2">START STAGE 2: ANCIENT TEMPLE OUTPOST</button>
+          <button class="btn sec" id="btnDiff">DIFFICULTY: COMMANDO</button>
+          <div class="row">
+            <button class="btn sec" id="btnScores">HIGH SCORES</button>
+            <button class="btn sec" id="btnHelp">CONTROLS</button>
+          </div>
+          <div id="menuInfoBox" class="scores-list" style="display:none;"></div>
+        </div>
+      </div>
+
+      <!-- PAUSE OVERLAY -->
+      <div id="pauseOverlay" class="overlay hidden">
+        <div class="modal">
+          <h2>PAUSED</h2>
+          <div class="slider-row"><span>MASTER</span><input id="volMaster" type="range" min="0" max="1" step="0.05" value="0.8" /></div>
+          <div class="slider-row"><span>MUSIC</span><input id="volMusic" type="range" min="0" max="1" step="0.05" value="0.45" /></div>
+          <div class="slider-row"><span>SFX</span><input id="volSfx" type="range" min="0" max="1" step="0.05" value="0.8" /></div>
+          <button class="btn" id="btnResume">RESUME</button>
+          <button class="btn sec" id="btnRestart">RESTART STAGE</button>
+          <button class="btn sec" id="btnMenuFromPause">MAIN MENU</button>
+        </div>
+      </div>
+
+      <!-- STAGE CLEAR / GAME OVER OVERLAY -->
+      <div id="endOverlay" class="overlay hidden">
+        <div class="modal">
+          <h2 id="endTitle">STAGE CLEAR!</h2>
+          <p id="endBody" class="sub" style="white-space:pre-line; line-height:1.6;"></p>
+          <button class="btn" id="btnNextStage">NEXT STAGE: TEMPLE OUTPOST</button>
+          <button class="btn" id="btnRetryStage" style="display:none;">RETRY STAGE</button>
+          <button class="btn sec" id="btnMenuFromEnd">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Touch Controls -->
+    <div class="touch-pad">
+      <div class="touch-group">
+        <button class="tbtn" data-key="left">◀</button>
+        <button class="tbtn" data-key="right">▶</button>
+        <button class="tbtn" data-key="up">▲</button>
+        <button class="tbtn" data-key="down">▼</button>
+      </div>
+      <div class="touch-group">
+        <button class="tbtn" data-key="jump">JMP</button>
+        <button class="tbtn fire" data-key="fire">FIRE</button>
+        <button class="tbtn" data-key="grenade">GRN</button>
+        <button class="tbtn" data-key="knife">KNF</button>
+        <button class="tbtn" data-key="switch">WPN</button>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <span><b>MOVE/AIM:</b> WASD / Arrows</span>
+      <span><b>JUMP/DROP:</b> Space / Z (S+Space)</span>
+      <span><b>SHOOT:</b> J / X / Click</span>
+      <span><b>GRENADE:</b> K / G</span>
+      <span><b>KAMPIT KNIFE:</b> L / E</span>
+      <span><b>SWITCH WPN:</b> Q / Tab</span>
+      <span><b>AIM LOCK:</b> Shift</span>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+
+  const VW = 320;
+  const VH = 180;
+  const GROUND_Y = 148;
+
+  // =========================================================================
+  // RETRO 16-BIT WEBAUDIO ENGINE (Khmer-Pentatonic Chiptune + Arcade SFX)
+  // =========================================================================
+  const AudioEngine = {
+    ctx: null,
+    muted: false,
+    master: 0.8,
+    music: 0.45,
+    sfx: 0.8,
+    bgmTimer: null,
+    bgmTrack: null,
+    bgmStep: 0,
+    lastSfx: {},
+
+    init() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    },
+
+    playSfx(type) {
+      if (this.muted) return;
+      this.init();
+      if (!this.ctx) return;
+
+      const now = this.ctx.currentTime;
+      if (this.lastSfx[type] && now - this.lastSfx[type] < 0.04) return;
+      this.lastSfx[type] = now;
+
+      const vol = this.master * this.sfx;
+      if (vol <= 0.001) return;
+
+      const g = this.ctx.createGain();
+      g.connect(this.ctx.destination);
+
+      const tone = (f1, f2, dur, wave, gainAmt) => {
+        const o = this.ctx.createOscillator();
+        o.type = wave;
+        o.frequency.setValueAtTime(f1, now);
+        o.frequency.exponentialRampToValueAtTime(Math.max(25, f2), now + dur);
+        g.gain.setValueAtTime(gainAmt * vol, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        o.connect(g);
+        o.start(now);
+        o.stop(now + dur);
+      };
+
+      const noise = (dur, gainAmt, cutoff = 1100) => {
+        const len = Math.max(1, Math.floor(this.ctx.sampleRate * dur));
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        const flt = this.ctx.createBiquadFilter();
+        flt.type = 'lowpass';
+        flt.frequency.value = cutoff;
+        g.gain.setValueAtTime(gainAmt * vol, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        src.connect(flt);
+        flt.connect(g);
+        src.start(now);
+      };
+
+      switch (type) {
+        case 'rifle': noise(0.08, 0.25, 1600); tone(260, 90, 0.07, 'square', 0.14); break;
+        case 'heavymg': noise(0.10, 0.30, 1400); tone(190, 65, 0.09, 'sawtooth', 0.18); break;
+        case 'shotgun': noise(0.18, 0.42, 950); tone(150, 45, 0.16, 'sawtooth', 0.22); break;
+        case 'rocket': noise(0.24, 0.32, 800); tone(320, 100, 0.22, 'sawtooth', 0.16); break;
+        case 'firebow': tone(660, 210, 0.14, 'triangle', 0.22); break;
+        case 'knife': noise(0.09, 0.28, 2800); tone(860, 320, 0.08, 'triangle', 0.14); break;
+        case 'explosion': noise(0.42, 0.50, 480); tone(100, 28, 0.38, 'sawtooth', 0.25); break;
+        case 'jump': tone(240, 560, 0.12, 'square', 0.15); break;
+        case 'hurt': tone(320, 110, 0.18, 'sawtooth', 0.22); break;
+        case 'hit': tone(460, 180, 0.06, 'square', 0.12); break;
+        case 'pickup': tone(523, 880, 0.16, 'square', 0.16); break;
+        case 'pow': tone(523, 1046, 0.28, 'square', 0.20); break;
+        case 'checkpoint': tone(392, 784, 0.26, 'triangle', 0.22); break;
+        case 'mine': tone(980, 1320, 0.09, 'square', 0.18); break;
+        default: tone(620, 820, 0.06, 'square', 0.12); break;
+      }
+    },
+
+    startMusic(track) {
+      if (this.bgmTrack === track && this.bgmTimer) return;
+      this.stopMusic();
+      this.bgmTrack = track;
+      this.bgmStep = 0;
+
+      // D-minor / Cambodian pentatonic heroic retro melodies
+      const melodies = {
+        jungle: [293.66, 349.23, 392, 440, 587.33, 440, 392, 349.23, 293.66, 440, 523.25, 440, 392, 349.23, 329.63, 293.66],
+        outpost: [293.66, 392, 440, 523.25, 440, 392, 349.23, 293.66, 349.23, 440, 587.33, 523.25, 440, 392, 349.23, 329.63],
+        boss: [293.66, 349.23, 440, 349.23, 523.25, 440, 392, 349.23, 293.66, 293.66, 440, 587.33, 523.25, 440, 392, 329.63]
+      };
+      const notes = melodies[track] || melodies.jungle;
+      const ms = track === 'boss' ? 145 : 180;
+
+      this.bgmTimer = setInterval(() => {
+        if (this.muted || state.mode !== 'playing' || !this.ctx) return;
+        const vol = this.master * this.music * 0.16;
+        if (vol <= 0.001) return;
+
+        const now = this.ctx.currentTime;
+        const f = notes[this.bgmStep % notes.length];
+        const bass = (this.bgmStep % 4 < 2) ? 146.83 : 110.0;
+        this.bgmStep++;
+
+        const o1 = this.ctx.createOscillator();
+        const g1 = this.ctx.createGain();
+        o1.type = 'square';
+        o1.frequency.setValueAtTime(f, now);
+        g1.gain.setValueAtTime(vol, now);
+        g1.gain.exponentialRampToValueAtTime(0.001, now + ms / 1000 * 0.9);
+        o1.connect(g1); g1.connect(this.ctx.destination);
+        o1.start(now); o1.stop(now + ms / 1000 * 0.92);
+
+        const o2 = this.ctx.createOscillator();
+        const g2 = this.ctx.createGain();
+        o2.type = 'triangle';
+        o2.frequency.setValueAtTime(bass, now);
+        g2.gain.setValueAtTime(vol * 1.1, now);
+        g2.gain.exponentialRampToValueAtTime(0.001, now + ms / 1000 * 0.95);
+        o2.connect(g2); g2.connect(this.ctx.destination);
+        o2.start(now); o2.stop(now + ms / 1000 * 0.95);
+      }, ms);
+    },
+
+    stopMusic() {
+      if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; }
+      this.bgmTrack = null;
+    }
+  };
+
+  // =========================================================================
+  // GAME DATA & DIFFICULTY / WEAPONS
+  // =========================================================================
+  const DIFFICULTIES = [
+    { name: 'RECRUIT', hp: 140, lives: 5, grenades: 8, enemyHp: 0.75, fireRate: 0.75, scoreMult: 0.8 },
+    { name: 'COMMANDO', hp: 100, lives: 3, grenades: 5, enemyHp: 1.0, fireRate: 1.0, scoreMult: 1.0 },
+    { name: 'RAMBO (HARDCORE)', hp: 50, lives: 2, grenades: 3, enemyHp: 1.35, fireRate: 1.35, scoreMult: 1.5 }
+  ];
+
+  const WEAPONS = {
+    m60:      { id: 'm60',      name: 'M60 RIFLE',  dmg: 15, rate: 0.13, spd: 280, pellets: 1, spread: 0.04, maxAmmo: 0,   inf: true,  exp: false, rad: 0,  col: '#ffe85c', sfx: 'rifle' },
+    heavymg:  { id: 'heavymg',  name: 'HEAVY MG',   dmg: 20, rate: 0.08, spd: 320, pellets: 1, spread: 0.08, maxAmmo: 120, inf: false, exp: false, rad: 0,  col: '#ffa626', sfx: 'heavymg' },
+    spread:   { id: 'spread',   name: 'SPREAD SHOT',dmg: 14, rate: 0.36, spd: 260, pellets: 5, spread: 0.45, maxAmmo: 35,  inf: false, exp: false, rad: 0,  col: '#ff6b38', sfx: 'shotgun' },
+    rpg:      { id: 'rpg',      name: 'RPG',        dmg: 65, rate: 0.75, spd: 210, pellets: 1, spread: 0.00, maxAmmo: 12,  inf: false, exp: true,  rad: 44, col: '#f24026', sfx: 'rocket' },
+    firebow:  { id: 'firebow',  name: 'FIRE BOW',   dmg: 48, rate: 0.42, spd: 310, pellets: 1, spread: 0.00, maxAmmo: 20,  inf: false, exp: true,  rad: 32, col: '#ff8c1a', sfx: 'firebow' }
+  };
+
+  // =========================================================================
+  // INPUT HANDLING (Keyboard + Mouse + Mobile Touch)
+  // =========================================================================
+  const keys = {};
+  const touch = {};
+  const justPressed = {};
+
+  function mapKey(code) {
+    switch (code) {
+      case 'KeyA': case 'ArrowLeft': return 'left';
+      case 'KeyD': case 'ArrowRight': return 'right';
+      case 'KeyW': case 'ArrowUp': return 'up';
+      case 'KeyS': case 'ArrowDown': return 'down';
+      case 'Space': case 'KeyZ': return 'jump';
+      case 'KeyJ': case 'KeyX': case 'ControlLeft': return 'fire';
+      case 'KeyK': case 'KeyG': return 'grenade';
+      case 'KeyL': case 'KeyE': return 'knife';
+      case 'KeyQ': case 'Tab': return 'switch';
+      case 'ShiftLeft': case 'ShiftRight': return 'aimlock';
+      case 'Escape': case 'KeyP': return 'pause';
+      default: return null;
+    }
+  }
+
+  window.addEventListener('keydown', (e) => {
+    const k = mapKey(e.code);
+    if (!k) return;
+    if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault();
+    if (!keys[k]) justPressed[k] = true;
+    keys[k] = true;
+    if (k === 'pause' && (state.mode === 'playing' || state.mode === 'paused')) togglePause();
+  });
+
+  window.addEventListener('keyup', (e) => {
+    const k = mapKey(e.code);
+    if (k) keys[k] = false;
+  });
+
+  canvas.addEventListener('mousedown', (e) => {
+    if (state.mode !== 'playing') return;
+    if (e.button === 0) { keys.fire = true; justPressed.fire = true; }
+    if (e.button === 2) { justPressed.grenade = true; }
+  });
+  window.addEventListener('mouseup', (e) => { if (e.button === 0) keys.fire = false; });
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  document.querySelectorAll('.tbtn').forEach((btn) => {
+    const k = btn.dataset.key;
+    btn.addEventListener('pointerdown', (e) => { e.preventDefault(); AudioEngine.init(); if (!touch[k]) justPressed[k] = true; touch[k] = true; });
+    btn.addEventListener('pointerup', (e) => { e.preventDefault(); touch[k] = false; });
+    btn.addEventListener('pointercancel', () => { touch[k] = false; });
+    btn.addEventListener('pointerleave', () => { touch[k] = false; });
+  });
+
+  const isHeld = (k) => !!(keys[k] || touch[k]);
+  const wasPressed = (k) => !!justPressed[k];
+
+  // =========================================================================
+  // SAVE / HIGH SCORES
+  // =========================================================================
+  function loadScores() {
+    try { return JSON.parse(localStorage.getItem('rambo_angkor_scores') || '[]'); } catch { return []; }
+  }
+  function saveScore(score, diffName) {
+    if (score <= 0) return;
+    const list = loadScores();
+    list.push({ score, diff: diffName, date: new Date().toISOString().slice(0, 10) });
+    list.sort((a, b) => b.score - a.score);
+    localStorage.setItem('rambo_angkor_scores', JSON.stringify(list.slice(0, 10)));
+  }
+
+  // =========================================================================
+  // GAME STATE & LEVEL BUILDER
+  // =========================================================================
+  const state = {
+    mode: 'menu', // menu, playing, paused, clear, gameover, victory
+    stage: 1,
+    diffIdx: 1,
+    score: 0,
+    hiScore: loadScores()[0]?.score || 0,
+    enemiesKilled: 0,
+    powsRescued: 0,
+    totalPows: 3,
+    stageTime: 0,
+    tick: 0,
+    camX: 0,
+    arenaLockX: null,
+    shakeT: 0,
+    shakeMag: 0,
+    hitStop: 0,
+    banner: '',
+    bannerT: 0,
+    worldWidth: 2150,
+    player: null,
+    groundSpans: [],
+    platforms: [],
+    pits: [],
+    checkpoints: [],
+    props: [],
+    pows: [],
+    pickups: [],
+    enemies: [],
+    mines: [],
+    boss: null,
+    arenaZones: [],
+    bullets: [],
+    grenades: [],
+    vfx: []
+  };
+
+  function showBanner(msg, dur = 2.6) {
+    state.banner = msg;
+    state.bannerT = dur;
+  }
+
+  function shake(mag, dur) {
+    if (mag >= state.shakeMag || state.shakeT <= 0) {
+      state.shakeMag = mag;
+      state.shakeT = dur;
+    }
+  }
+
+  function addScore(pts) {
+    const mult = DIFFICULTIES[state.diffIdx].scoreMult;
+    state.score += Math.round(pts * mult);
+    if (state.score > state.hiScore) state.hiScore = state.score;
+  }
+
+  function buildStage(stageNum, resetScore) {
+    state.stage = stageNum;
+    if (resetScore) state.score = 0;
+    state.enemiesKilled = 0;
+    state.powsRescued = 0;
+    state.stageTime = 0;
+    state.camX = 0;
+    state.arenaLockX = null;
+    state.shakeT = 0;
+    state.hitStop = 0;
+    state.bullets = [];
+    state.grenades = [];
+    state.vfx = [];
+    state.pickups = [];
+
+    const diff = DIFFICULTIES[state.diffIdx];
+    const hpScale = (base) => Math.max(10, Math.round(base * diff.enemyHp));
+
+    state.player = {
+      x: 42, y: GROUND_Y - 24, w: 12, h: 24,
+      vx: 0, vy: 0, facing: 1,
+      grounded: false, crouch: false,
+      coyote: 0, jumpBuf: 0, dropTimer: 0,
+      hp: diff.hp, maxHp: diff.hp, lives: diff.lives,
+      invuln: 0, shield: 0, hurtT: 0, dead: false, respawnT: 0,
+      checkpointX: 42, checkpointY: GROUND_Y - 28,
+      weapon: 'm60', unlocked: ['m60'], ammo: { m60: 999, heavymg: 0, spread: 0, rpg: 0, firebow: 0 },
+      grenades: diff.grenades,
+      fireCd: 0, knifeCd: 0, grenadeCd: 0, anim: 0
+    };
+
+    if (stageNum === 1) {
+      state.worldWidth = 2120;
+      state.groundSpans = [
+        { x1: 0, x2: 580 },
+        { x1: 690, x2: 1320 },
+        { x1: 1410, x2: 2120 }
+      ];
+      state.pits = [
+        { x1: 580, x2: 690 },
+        { x1: 1320, x2: 1410 }
+      ];
+      state.platforms = [
+        { x1: 170, x2: 270, y: 112 },
+        { x1: 380, x2: 490, y: 102 },
+        { x1: 595, x2: 675, y: 132 }, // Bamboo bridge!
+        { x1: 790, x2: 910, y: 112 },
+        { x1: 940, x2: 1060, y: 86 },
+        { x1: 1140, x2: 1245, y: 108 },
+        { x1: 1332, x2: 1398, y: 126 },
+        { x1: 1550, x2: 1650, y: 112 },
+        { x1: 1840, x2: 1940, y: 112 }
+      ];
+      state.checkpoints = [
+        { x: 730, y: GROUND_Y - 28, lit: false },
+        { x: 1465, y: GROUND_Y - 28, lit: false }
+      ];
+      state.props = [
+        { x: 150, y: GROUND_Y - 16, w: 14, h: 16, kind: 'crate', hp: 25, drop: 'heavymg', flash: 0 },
+        { x: 325, y: GROUND_Y - 16, w: 12, h: 16, kind: 'barrel', hp: 18, drop: null, flash: 0 },
+        { x: 342, y: GROUND_Y - 16, w: 12, h: 16, kind: 'barrel', hp: 18, drop: null, flash: 0 },
+        { x: 525, y: GROUND_Y - 15, w: 16, h: 15, kind: 'stone', hp: 60, drop: null, flash: 0 },
+        { x: 855, y: GROUND_Y - 16, w: 12, h: 16, kind: 'barrel', hp: 18, drop: null, flash: 0 },
+        { x: 1085, y: GROUND_Y - 16, w: 14, h: 16, kind: 'crate', hp: 25, drop: 'medkit', flash: 0 },
+        { x: 1510, y: GROUND_Y - 16, w: 14, h: 16, kind: 'crate', hp: 25, drop: 'rpg', flash: 0 },
+        { x: 1715, y: GROUND_Y - 16, w: 12, h: 16, kind: 'barrel', hp: 18, drop: null, flash: 0 }
+      ];
+      state.pows = [
+        { x: 215, y: 112 - 20, hp: 18, freed: false, reward: 'firebow', flash: 0 },
+        { x: 995, y: 86 - 20, hp: 18, freed: false, reward: 'spread', flash: 0 },
+        { x: 1440, y: GROUND_Y - 20, hp: 18, freed: false, reward: 'shield', flash: 0 }
+      ];
+      state.pickups = [
+        { x: 435, y: 84, type: 'grenades' },
+        { x: 1190, y: 90, type: 'medkit' },
+        { x: 1600, y: 94, type: '1up' }
+      ];
+      state.mines = [
+        { x: 460, y: GROUND_Y - 6, armed: false, timer: 0.55, hp: 8 },
+        { x: 1010, y: GROUND_Y - 6, armed: false, timer: 0.55, hp: 8 }
+      ];
+      const jeep = { id: 'jeep1', type: 'jeep', x: 1225, y: GROUND_Y - 22, homeX: 1225, homeY: GROUND_Y - 22, w: 40, h: 22, hp: hpScale(150), maxHp: hpScale(150), armored: true, score: 500, cd: 1.2, flash: 0, deployed: false, t: 0 };
+      state.enemies = [
+        { type: 'grunt', x: 240, y: GROUND_Y - 22, homeX: 240, w: 14, h: 22, hp: hpScale(35), score: 150, cd: 1.1, flash: 0, dir: -1 },
+        { type: 'grunt', x: 350, y: GROUND_Y - 22, homeX: 350, w: 14, h: 22, hp: hpScale(35), score: 150, cd: 1.4, flash: 0, dir: -1 },
+        { type: 'sniper', x: 435, y: 102 - 22, homeX: 435, w: 14, h: 22, hp: hpScale(30), score: 250, cd: 2.0, flash: 0, dir: -1 },
+        { type: 'turret', x: 552, y: GROUND_Y - 18, homeX: 552, w: 22, h: 18, hp: hpScale(80), armored: true, score: 300, cd: 1.5, flash: 0, dir: -1 },
+        { type: 'grenadier', x: 830, y: 112 - 22, homeX: 830, w: 14, h: 22, hp: hpScale(45), score: 250, cd: 2.2, flash: 0, dir: -1 },
+        { type: 'heavy', x: 900, y: GROUND_Y - 24, homeX: 900, w: 18, h: 24, hp: hpScale(95), armored: true, score: 350, cd: 1.7, flash: 0, dir: -1 },
+        { type: 'sniper', x: 1025, y: 86 - 22, homeX: 1025, w: 14, h: 22, hp: hpScale(30), score: 250, cd: 2.1, flash: 0, dir: -1 },
+        jeep
+      ];
+      state.boss = {
+        type: 'gunship', name: 'ANGKOR IRON GUNSHIP', active: false, defeated: false,
+        x: 1960, y: 54, homeX: 1890, homeY: 56, w: 62, h: 28,
+        hp: hpScale(480), maxHp: hpScale(480), armored: true, score: 2500,
+        phase: 1, cd: 1.3, pattern: 0, t: 0, flash: 0
+      };
+      state.arenaZones = [
+        { triggerX: 1060, lockX: 1020, banner: 'JUNGLE AMBUSH — DESTROY THE ARMORED JEEP!', target: jeep, bossMusic: false, triggered: false, cleared: false },
+        { triggerX: 1690, lockX: 1740, banner: 'ANGKOR COURTYARD — DEFEAT THE IRON GUNSHIP!', target: 'boss', bossMusic: true, triggered: false, cleared: false }
+      ];
+      showBanner('STAGE 1: ANGKOR JUNGLE FOREST — RESCUE THE POWs!', 3.2);
+      AudioEngine.startMusic('jungle');
+    } else {
+      state.worldWidth = 2120;
+      state.groundSpans = [
+        { x1: 0, x2: 760 },
+        { x1: 870, x2: 2120 }
+      ];
+      state.pits = [{ x1: 760, x2: 870 }];
+      state.platforms = [
+        { x1: 180, x2: 310, y: 112 },
+        { x1: 350, x2: 470, y: 86 },
+        { x1: 540, x2: 680, y: 108 },
+        { x1: 775, x2: 855, y: 126 },
+        { x1: 960, x2: 1120, y: 108 },
+        { x1: 1160, x2: 1300, y: 84 },
+        { x1: 1580, x2: 1690, y: 110 },
+        { x1: 1850, x2: 1960, y: 110 }
+      ];
+      state.checkpoints = [
+        { x: 905, y: GROUND_Y - 28, lit: false },
+        { x: 1500, y: GROUND_Y - 28, lit: false }
+      ];
+      state.props = [
+        { x: 145, y: GROUND_Y - 16, w: 14, h: 16, kind: 'crate', hp: 25, drop: 'spread', flash: 0 },
+        { x: 400, y: GROUND_Y - 16, w: 12, h: 16, kind: 'barrel', hp: 18, drop: null, flash: 0 },
+        { x: 630, y: GROUND_Y - 15, w: 16, h: 15, kind: 'stone', hp: 65, drop: null, flash: 0 },
+        { x: 1050, y: GROUND_Y - 16, w: 12, h: 16, kind: 'barrel', hp: 18, drop: null, flash: 0 },
+        { x: 1530, y: GROUND_Y - 16, w: 14, h: 16, kind: 'crate', hp: 25, drop: 'rpg', flash: 0 }
+      ];
+      state.pows = [
+        { x: 410, y: 86 - 20, hp: 18, freed: false, reward: 'firebow', flash: 0 },
+        { x: 1225, y: 84 - 20, hp: 18, freed: false, reward: 'heavymg', flash: 0 },
+        { x: 1460, y: GROUND_Y - 20, hp: 18, freed: false, reward: 'medkit', flash: 0 }
+      ];
+      state.pickups = [
+        { x: 615, y: 90, type: 'shield' },
+        { x: 1630, y: 92, type: 'grenades' }
+      ];
+      state.mines = [
+        { x: 560, y: GROUND_Y - 6, armed: false, timer: 0.55, hp: 8 },
+        { x: 1180, y: GROUND_Y - 6, armed: false, timer: 0.55, hp: 8 }
+      ];
+      const heli = { id: 'heli1', type: 'heli', x: 1250, y: 56, homeX: 1230, homeY: 56, w: 46, h: 22, hp: hpScale(170), maxHp: hpScale(170), armored: true, score: 650, cd: 1.4, flash: 0, t: 0 };
+      state.enemies = [
+        { type: 'grunt', x: 255, y: 112 - 22, homeX: 255, w: 14, h: 22, hp: hpScale(35), score: 150, cd: 1.2, flash: 0, dir: -1 },
+        { type: 'heavy', x: 390, y: GROUND_Y - 24, homeX: 390, w: 18, h: 24, hp: hpScale(95), armored: true, score: 350, cd: 1.6, flash: 0, dir: -1 },
+        { type: 'sniper', x: 445, y: 86 - 22, homeX: 445, w: 14, h: 22, hp: hpScale(30), score: 250, cd: 1.9, flash: 0, dir: -1 },
+        { type: 'turret', x: 675, y: GROUND_Y - 18, homeX: 675, w: 22, h: 18, hp: hpScale(85), armored: true, score: 300, cd: 1.4, flash: 0, dir: -1 },
+        { type: 'grenadier', x: 1030, y: 108 - 22, homeX: 1030, w: 14, h: 22, hp: hpScale(45), score: 250, cd: 2.0, flash: 0, dir: -1 },
+        { type: 'heavy', x: 1190, y: GROUND_Y - 24, homeX: 1190, w: 18, h: 24, hp: hpScale(95), armored: true, score: 350, cd: 1.6, flash: 0, dir: -1 },
+        { type: 'turret', x: 1350, y: GROUND_Y - 18, homeX: 1350, w: 22, h: 18, hp: hpScale(85), armored: true, score: 300, cd: 1.5, flash: 0, dir: -1 },
+        heli
+      ];
+      state.boss = {
+        type: 'tank', name: 'TEMPLE FORTRESS TANK', active: false, defeated: false,
+        x: 1965, y: GROUND_Y - 34, homeX: 1920, homeY: GROUND_Y - 34, w: 62, h: 34,
+        hp: hpScale(600), maxHp: hpScale(600), armored: true, score: 3500,
+        phase: 1, cd: 1.3, pattern: 0, t: 0, flash: 0
+      };
+      state.arenaZones = [
+        { triggerX: 1090, lockX: 1050, banner: 'OUTPOST AIR RAID — SHOOT DOWN THE PATROL CHOPPER!', target: heli, bossMusic: false, triggered: false, cleared: false },
+        { triggerX: 1690, lockX: 1740, banner: 'FINAL BOSS — DESTROY THE TEMPLE FORTRESS TANK!', target: 'boss', bossMusic: true, triggered: false, cleared: false }
+      ];
+      showBanner('STAGE 2: ANCIENT TEMPLE OUTPOST — DESTROY THE FORTRESS TANK!', 3.2);
+      AudioEngine.startMusic('outpost');
+    }
+
+    state.totalPows = state.pows.length;
+    state.mode = 'playing';
+    updateOverlays();
+  }
+
+  // =========================================================================
+  // COMBAT, EXPLOSIONS & DAMAGE
+  // =========================================================================
+  function spawnExplosion(x, y, rad, dmg, fromPlayer) {
+    state.vfx.push({ kind: 'boom', x, y, r: rad * 0.4, maxR: rad, t: 0, dur: 0.34 });
+    AudioEngine.playSfx('explosion');
+    shake(4.5, 0.24);
+    state.hitStop = Math.max(state.hitStop, 0.03);
+
+    // Damage enemies
+    for (const e of state.enemies) {
+      if (e.hp > 0 && Math.hypot(e.x + e.w / 2 - x, e.y + e.h / 2 - y) <= rad + 12) {
+        damageEnemy(e, dmg, true, fromPlayer);
+      }
+    }
+    // Damage boss
+    if (state.boss && state.boss.active && !state.boss.defeated && state.boss.hp > 0) {
+      if (Math.hypot(state.boss.x + state.boss.w / 2 - x, state.boss.y + state.boss.h / 2 - y) <= rad + 26) {
+        damageBoss(dmg, true);
+      }
+    }
+    // Damage props (chain reaction barrels!)
+    for (const pr of state.props) {
+      if (pr.hp > 0 && Math.hypot(pr.x + pr.w / 2 - x, pr.y + pr.h / 2 - y) <= rad + 10) {
+        damageProp(pr, dmg);
+      }
+    }
+    // Damage POW cages
+    for (const pow of state.pows) {
+      if (!pow.freed && Math.hypot(pow.x + 8 - x, pow.y + 10 - y) <= rad + 12) {
+        rescuePow(pow);
+      }
+    }
+    // Damage player if enemy explosive
+    if (!fromPlayer && state.player && !state.player.dead) {
+      const p = state.player;
+      if (Math.hypot(p.x + p.w / 2 - x, p.y + p.h / 2 - y) <= rad + 8) {
+        damagePlayer(dmg);
+      }
+    }
+  }
+
+  function damagePlayer(amount) {
+    const p = state.player;
+    if (p.dead || p.invuln > 0) return;
+    const finalDmg = p.shield > 0 ? Math.max(1, Math.round(amount * 0.35)) : amount;
+    p.hp = Math.max(0, p.hp - finalDmg);
+    p.invuln = 0.85;
+    p.hurtT = 0.16;
+    p.vx = -p.facing * 95;
+    p.vy = -120;
+    shake(3.0, 0.16);
+    AudioEngine.playSfx('hurt');
+
+    if (p.hp <= 0) {
+      killPlayer();
+    }
+  }
+
+  function killPlayer() {
+    const p = state.player;
+    if (p.dead) return;
+    p.dead = true;
+    p.hp = 0;
+    p.lives = Math.max(0, p.lives - 1);
+    p.respawnT = 1.2;
+    state.vfx.push({ kind: 'boom', x: p.x + p.w / 2, y: p.y + p.h / 2, r: 8, maxR: 26, t: 0, dur: 0.35 });
+    AudioEngine.playSfx('explosion');
+    shake(5, 0.25);
+  }
+
+  function damageEnemy(e, dmg, isExp, fromPlayer) {
+    if (!fromPlayer && !isExp) return;
+    if (e.hp <= 0) return;
+    let final = dmg;
+    if (e.armored) final = isExp ? Math.round(dmg * 1.6) : Math.max(1, Math.round(dmg * 0.55));
+    e.hp -= final;
+    e.flash = 0.08;
+    AudioEngine.playSfx(e.hp > 0 ? 'hit' : 'explosion');
+
+    if (e.hp <= 0) {
+      state.enemiesKilled++;
+      addScore(e.score);
+      state.vfx.push({ kind: 'boom', x: e.x + e.w / 2, y: e.y + e.h / 2, r: 6, maxR: 24, t: 0, dur: 0.3 });
+      if (Math.random() < 0.28) {
+        const pool = ['medkit', 'grenades', 'heavymg', 'spread', 'firebow', 'rpg'];
+        state.pickups.push({ x: e.x + 4, y: e.y + 4, type: pool[Math.floor(Math.random() * pool.length)] });
+      }
+    }
+  }
+
+  function damageBoss(dmg, isExp) {
+    const b = state.boss;
+    if (!b || !b.active || b.defeated) return;
+    const final = isExp ? Math.round(dmg * 1.5) : Math.max(1, Math.round(dmg * 0.7));
+    b.hp = Math.max(0, b.hp - final);
+    b.flash = 0.08;
+    AudioEngine.playSfx('hit');
+
+    const ratio = b.hp / b.maxHp;
+    const nextPhase = ratio <= 0.30 ? 3 : (ratio <= 0.60 ? 2 : 1);
+    if (nextPhase !== b.phase) {
+      b.phase = nextPhase;
+      shake(4.5, 0.28);
+      state.vfx.push({ kind: 'boom', x: b.x + b.w / 2, y: b.y + b.h / 2, r: 10, maxR: 34, t: 0, dur: 0.35 });
+      showBanner(b.phase === 3 ? `${b.name} — ENRAGED PHASE 3!` : `${b.name} — PHASE ${b.phase}!`);
+    }
+
+    if (b.hp <= 0) {
+      b.defeated = true;
+      state.enemiesKilled++;
+      addScore(b.score);
+      state.hitStop = 0.08;
+      for (let i = 0; i < 6; i++) {
+        state.vfx.push({ kind: 'boom', x: b.x + Math.random() * b.w, y: b.y + Math.random() * b.h, r: 8, maxR: 38, t: -i * 0.1, dur: 0.42 });
+      }
+      AudioEngine.playSfx('explosion');
+      shake(6, 0.5);
+      setTimeout(() => {
+        if (state.mode !== 'playing') return;
+        const bonus = Math.max(0, Math.round((240 - state.stageTime) * 10)) + state.powsRescued * 300;
+        addScore(bonus);
+        saveScore(state.score, DIFFICULTIES[state.diffIdx].name);
+        AudioEngine.stopMusic();
+        state.mode = state.stage < 2 ? 'clear' : 'victory';
+        updateOverlays();
+      }, 950);
+    }
+  }
+
+  function damageProp(pr, dmg) {
+    if (pr.hp <= 0) return;
+    pr.hp -= dmg;
+    pr.flash = 0.08;
+    AudioEngine.playSfx('hit');
+    if (pr.hp <= 0) {
+      addScore(50);
+      if (pr.kind === 'barrel') {
+        spawnExplosion(pr.x + pr.w / 2, pr.y + pr.h / 2, 48, 85, true);
+      } else {
+        state.vfx.push({ kind: 'boom', x: pr.x + pr.w / 2, y: pr.y + pr.h / 2, r: 4, maxR: 16, t: 0, dur: 0.22 });
+      }
+      if (pr.drop) state.pickups.push({ x: pr.x + 2, y: pr.y - 4, type: pr.drop });
+    }
+  }
+
+  function rescuePow(pow) {
+    if (pow.freed) return;
+    pow.freed = true;
+    state.powsRescued++;
+    addScore(500);
+    AudioEngine.playSfx('pow');
+    showBanner('POW RESCUED! +500');
+    state.pickups.push({ x: pow.x + 12, y: pow.y + 4, type: pow.reward });
+  }
+
+  // =========================================================================
+  // MAIN SIMULATION TICK
+  // =========================================================================
+  function isOverSolidGround(cx) {
+    for (const s of state.groundSpans) {
+      if (cx >= s.x1 && cx <= s.x2) return true;
+    }
+    return false;
+  }
+
+  function update(dt) {
+    state.tick++;
+    if (state.bannerT > 0) state.bannerT -= dt;
+    if (state.shakeT > 0) state.shakeT -= dt;
+    if (state.mode !== 'playing') return;
+
+    if (state.hitStop > 0) {
+      state.hitStop -= dt;
+      return;
+    }
+
+    state.stageTime += dt;
+    const p = state.player;
+    const diff = DIFFICULTIES[state.diffIdx];
+
+    // Respawn / Game Over
+    if (p.dead) {
+      p.respawnT -= dt;
+      if (p.respawnT <= 0) {
+        if (p.lives <= 0) {
+          saveScore(state.score, diff.name);
+          AudioEngine.stopMusic();
+          state.mode = 'gameover';
+          updateOverlays();
+          return;
+        }
+        p.dead = false;
+        p.x = p.checkpointX;
+        p.y = p.checkpointY - 12;
+        p.vx = 0; p.vy = 0;
+        p.hp = p.maxHp;
+        p.invuln = 2.4;
+      }
+      updateVfx(dt);
+      return;
+    }
+
+    // Player timers
+    if (p.invuln > 0) p.invuln -= dt;
+    if (p.shield > 0) p.shield -= dt;
+    if (p.hurtT > 0) p.hurtT -= dt;
+    if (p.dropTimer > 0) p.dropTimer -= dt;
+    if (p.fireCd > 0) p.fireCd -= dt;
+    if (p.knifeCd > 0) p.knifeCd -= dt;
+    if (p.grenadeCd > 0) p.grenadeCd -= dt;
+
+    // Input movement
+    const mx = (isHeld('right') ? 1 : 0) - (isHeld('left') ? 1 : 0);
+    const my = (isHeld('down') ? 1 : 0) - (isHeld('up') ? 1 : 0);
+    const aimLock = isHeld('aimlock');
+    if (mx !== 0) p.facing = mx > 0 ? 1 : -1;
+
+    p.crouch = p.grounded && isHeld('down') && !aimLock;
+    const targetH = p.crouch ? 15 : 24;
+    if (p.h !== targetH) {
+      p.y += (p.h - targetH);
+      p.h = targetH;
+    }
+
+    if (wasPressed('jump')) {
+      if (p.grounded && isHeld('down')) {
+        p.dropTimer = 0.28;
+        p.grounded = false;
+        p.y += 3;
+      } else {
+        p.jumpBuf = 0.11;
+      }
+    } else if (p.jumpBuf > 0) {
+      p.jumpBuf -= dt;
+    }
+
+    if (p.grounded) p.coyote = 0.10;
+    else if (p.coyote > 0) p.coyote -= dt;
+
+    if (p.hurtT <= 0) {
+      const targetVx = (aimLock || p.crouch) ? 0 : mx * 116;
+      const accel = p.grounded ? 950 : 620;
+      if (p.vx < targetVx) p.vx = Math.min(targetVx, p.vx + accel * dt);
+      else if (p.vx > targetVx) p.vx = Math.max(targetVx, p.vx - accel * dt);
+    }
+
+    if (p.jumpBuf > 0 && p.coyote > 0 && !p.crouch) {
+      p.vy = -255;
+      p.grounded = false;
+      p.jumpBuf = 0;
+      p.coyote = 0;
+      AudioEngine.playSfx('jump');
+    }
+    if (!isHeld('jump') && p.vy < -90) {
+      p.vy *= 0.88;
+    }
+
+    p.vy += (p.vy > 0 ? 780 : 620) * dt;
+    p.vy = Math.min(340, p.vy);
+
+    const prevBottom = p.y + p.h;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+
+    // Arena / world bounds
+    const minX = state.arenaLockX !== null ? state.arenaLockX + 4 : 6;
+    const maxX = state.arenaLockX !== null ? state.arenaLockX + VW - p.w - 4 : state.worldWidth - p.w - 6;
+    p.x = Math.max(minX, Math.min(maxX, p.x));
+
+    // Platform & ground landing
+    p.grounded = false;
+    const cx = p.x + p.w / 2;
+    if (p.vy >= 0 && p.dropTimer <= 0) {
+      for (const pl of state.platforms) {
+        if (cx >= pl.x1 - 4 && cx <= pl.x2 + 4 && prevBottom <= pl.y + 4 && p.y + p.h >= pl.y) {
+          p.y = pl.y - p.h;
+          p.vy = 0;
+          p.grounded = true;
+          break;
+        }
+      }
+    }
+    if (!p.grounded && p.vy >= 0 && isOverSolidGround(cx) && p.y + p.h >= GROUND_Y) {
+      p.y = GROUND_Y - p.h;
+      p.vy = 0;
+      p.grounded = true;
+    }
+
+    // River pit instant death
+    if (p.y > VH + 8) {
+      killPlayer();
+      return;
+    }
+
+    if (Math.abs(p.vx) > 10 && p.grounded) p.anim += dt * 10;
+
+    // Weapon switch
+    if (wasPressed('switch') && p.unlocked.length > 1) {
+      let idx = p.unlocked.indexOf(p.weapon);
+      for (let step = 1; step <= p.unlocked.length; step++) {
+        const cand = p.unlocked[(idx + step) % p.unlocked.length];
+        if (WEAPONS[cand].inf || p.ammo[cand] > 0) {
+          p.weapon = cand;
+          AudioEngine.playSfx('ui');
+          break;
+        }
+      }
+    }
+
+    // Kampit Knife melee
+    const hasCloseTarget = () => {
+      const sx = p.x + (p.facing > 0 ? p.w + 8 : -8);
+      const sy = p.y + p.h * 0.5;
+      for (const e of state.enemies) if (e.hp > 0 && Math.hypot(e.x + e.w / 2 - sx, e.y + e.h / 2 - sy) < 18) return true;
+      for (const pr of state.props) if (pr.hp > 0 && pr.kind !== 'barrel' && Math.hypot(pr.x + pr.w / 2 - sx, pr.y + pr.h / 2 - sy) < 16) return true;
+      for (const pow of state.pows) if (!pow.freed && Math.hypot(pow.x + 8 - sx, pow.y + 10 - sy) < 18) return true;
+      return false;
+    };
+
+    const doKnife = () => {
+      p.knifeCd = 0.34;
+      p.fireCd = Math.max(p.fireCd, 0.16);
+      const sx = p.x + (p.facing > 0 ? p.w + 9 : -9);
+      const sy = p.y + p.h * 0.45;
+      state.vfx.push({ kind: 'slash', x: sx, y: sy, facing: p.facing, t: 0, dur: 0.14 });
+      AudioEngine.playSfx('knife');
+      for (const e of state.enemies) if (e.hp > 0 && Math.hypot(e.x + e.w / 2 - sx, e.y + e.h / 2 - sy) < 22) damageEnemy(e, 45, false, true);
+      for (const pr of state.props) if (pr.hp > 0 && Math.hypot(pr.x + pr.w / 2 - sx, pr.y + pr.h / 2 - sy) < 20) damageProp(pr, 45);
+      for (const pow of state.pows) if (!pow.freed && Math.hypot(pow.x + 8 - sx, pow.y + 10 - sy) < 22) rescuePow(pow);
+    };
+
+    if (wasPressed('knife') && p.knifeCd <= 0) doKnife();
+
+    // Grenade throw
+    if (wasPressed('grenade') && p.grenadeCd <= 0 && p.grenades > 0) {
+      p.grenades--;
+      p.grenadeCd = 0.5;
+      state.grenades.push({
+        x: p.x + p.w / 2, y: p.y + 4,
+        vx: p.facing * 145, vy: -185,
+        fuse: 1.25, fromPlayer: true, dmg: 80, rad: 48
+      });
+      AudioEngine.playSfx('jump');
+    }
+
+    // 8-Directional shooting
+    if (isHeld('fire') && p.fireCd <= 0) {
+      if (p.knifeCd <= 0 && hasCloseTarget()) {
+        doKnife();
+      } else {
+        let w = WEAPONS[p.weapon];
+        if (!w.inf && p.ammo[w.id] <= 0) {
+          p.weapon = 'm60';
+          w = WEAPONS.m60;
+        }
+        let dx = mx, dy = my;
+        if (p.grounded && dy > 0) dy = 0;
+        if (dx === 0 && dy === 0) dx = p.facing;
+        const len = Math.hypot(dx, dy) || 1;
+        dx /= len; dy /= len;
+
+        const ox = p.x + p.w / 2 + dx * 8;
+        const oy = p.y + (p.crouch ? 7 : 10) + dy * 6;
+        const baseAng = Math.atan2(dy, dx);
+
+        for (let i = 0; i < w.pellets; i++) {
+          const off = w.pellets === 1
+            ? (Math.random() - 0.5) * w.spread
+            : -w.spread / 2 + (w.spread * i) / (w.pellets - 1);
+          const ang = baseAng + off;
+          state.bullets.push({
+            x: ox, y: oy,
+            vx: Math.cos(ang) * w.spd, vy: Math.sin(ang) * w.spd,
+            dmg: w.dmg, fromPlayer: true,
+            exp: w.exp, rad: w.rad, col: w.col,
+            arrow: w.id === 'firebow',
+            life: w.id === 'spread' ? 0.55 : 1.6
+          });
+        }
+        state.vfx.push({ kind: 'spark', x: ox, y: oy, t: 0, dur: 0.06 });
+        AudioEngine.playSfx(w.sfx);
+        if (w.exp || w.id === 'spread') shake(1.8, 0.08);
+        p.fireCd = w.rate;
+
+        if (!w.inf) {
+          p.ammo[w.id]--;
+          if (p.ammo[w.id] <= 0) {
+            p.weapon = 'm60';
+            showBanner('SPECIAL AMMO EMPTY — SWITCHED TO M60');
+          }
+        }
+      }
+    }
+
+    // Checkpoints
+    for (const cp of state.checkpoints) {
+      if (!cp.lit && Math.abs(p.x - cp.x) < 18) {
+        cp.lit = true;
+        p.checkpointX = cp.x;
+        p.checkpointY = cp.y;
+        AudioEngine.playSfx('checkpoint');
+        showBanner('CHECKPOINT REACHED — ANGKOR LANTERN LIT!');
+      }
+    }
+
+    // Pickups
+    for (let i = state.pickups.length - 1; i >= 0; i--) {
+      const pk = state.pickups[i];
+      if (Math.hypot(p.x + p.w / 2 - (pk.x + 6), p.y + p.h / 2 - (pk.y + 6)) < 18) {
+        if (WEAPONS[pk.type]) {
+          const w = WEAPONS[pk.type];
+          if (!p.unlocked.includes(w.id)) p.unlocked.push(w.id);
+          p.ammo[w.id] = Math.min(w.maxAmmo * 2, (p.ammo[w.id] || 0) + w.maxAmmo);
+          p.weapon = w.id;
+          showBanner(`EQUIPPED: ${w.name}!`);
+        } else if (pk.type === 'medkit') {
+          p.hp = Math.min(p.maxHp, p.hp + 40);
+          showBanner('+40 HP MEDKIT');
+        } else if (pk.type === 'grenades') {
+          p.grenades = Math.min(12, p.grenades + 3);
+          showBanner('+3 FRAG GRENADES');
+        } else if (pk.type === '1up') {
+          p.lives++;
+          showBanner('1-UP! EXTRA LIFE');
+        } else if (pk.type === 'shield') {
+          p.shield = 10;
+          showBanner('ANGKOR SHIELD ACTIVE (10s)');
+        }
+        AudioEngine.playSfx('pickup');
+        addScore(100);
+        state.pickups.splice(i, 1);
+      }
+    }
+
+    // Jungle Landmines
+    for (let i = state.mines.length - 1; i >= 0; i--) {
+      const m = state.mines[i];
+      if (!m.armed && Math.hypot(p.x + p.w / 2 - (m.x + 6), p.y + p.h - m.y) < 16) {
+        m.armed = true;
+        AudioEngine.playSfx('mine');
+      }
+      if (m.armed) {
+        m.timer -= dt;
+        if (m.timer <= 0) {
+          spawnExplosion(m.x + 6, m.y, 38, 34, false);
+          state.mines.splice(i, 1);
+        }
+      }
+    }
+
+    // Arena lock triggers
+    for (const az of state.arenaZones) {
+      if (!az.triggered && p.x >= az.triggerX) {
+        az.triggered = true;
+        state.arenaLockX = az.lockX;
+        showBanner(az.banner, 3.0);
+        if (az.bossMusic) AudioEngine.startMusic('boss');
+        if (az.target === 'boss' && state.boss) state.boss.active = true;
+      }
+      if (az.triggered && !az.cleared) {
+        const alive = az.target === 'boss' ? (state.boss && !state.boss.defeated) : (az.target && az.target.hp > 0);
+        if (!alive) {
+          az.cleared = true;
+          state.arenaLockX = null;
+          if (az.target !== 'boss') showBanner('AREA CLEAR — ADVANCE TO ANGKOR!');
+        }
+      }
+    }
+
+    // Update Enemies
+    for (const e of state.enemies) {
+      if (e.hp <= 0) continue;
+      if (e.flash > 0) e.flash -= dt;
+      const dist = Math.hypot(p.x - e.x, p.y - e.y);
+      if (dist > 310) continue;
+
+      const toPx = (p.x + p.w / 2) - (e.x + e.w / 2);
+      const toPy = (p.y + p.h / 2) - (e.y + e.h / 2);
+      const dLen = Math.hypot(toPx, toPy) || 1;
+      e.dir = toPx >= 0 ? 1 : -1;
+
+      if (e.type === 'grunt' || e.type === 'heavy') {
+        if (dist > 140) {
+          e.x += Math.sign(toPx) * (e.type === 'heavy' ? 18 : 34) * dt;
+        }
+      } else if (e.type === 'jeep') {
+        e.t += dt;
+        e.x = e.homeX + Math.sin(e.t * 0.9) * 58;
+        if (!e.deployed && dist < 190) {
+          e.deployed = true;
+          state.enemies.push({ type: 'grunt', x: e.x - 18, y: GROUND_Y - 22, homeX: e.x - 18, w: 14, h: 22, hp: Math.round(35 * diff.enemyHp), score: 150, cd: 1.1, flash: 0, dir: -1 });
+        }
+      } else if (e.type === 'heli') {
+        e.t += dt;
+        e.x = e.homeX + Math.sin(e.t * 1.1) * 85;
+        e.y = e.homeY + Math.sin(e.t * 2.2) * 12;
+      }
+
+      e.cd -= dt * diff.fireRate;
+      if (e.cd <= 0 && dist < 245) {
+        const bx = e.x + e.w / 2;
+        const by = e.y + e.h * 0.4;
+        if (e.type === 'grenadier') {
+          state.grenades.push({ x: bx, y: by, vx: Math.sign(toPx) * Math.min(130, Math.abs(toPx) * 0.9), vy: -155, fuse: 1.35, fromPlayer: false, dmg: 26, rad: 34 });
+          e.cd = 2.4;
+        } else if (e.type === 'heavy') {
+          for (const spread of [-0.14, 0, 0.14]) {
+            const ang = Math.atan2(toPy, toPx) + spread;
+            state.bullets.push({ x: bx, y: by, vx: Math.cos(ang) * 155, vy: Math.sin(ang) * 155, dmg: 15, fromPlayer: false, exp: false, rad: 0, col: '#ff4238', life: 2.2 });
+          }
+          AudioEngine.playSfx('heavymg');
+          e.cd = 1.9;
+        } else if (e.type === 'sniper') {
+          state.bullets.push({ x: bx, y: by, vx: (toPx / dLen) * 235, vy: (toPy / dLen) * 235, dmg: 22, fromPlayer: false, exp: false, rad: 0, col: '#ff2b2b', life: 2.0 });
+          AudioEngine.playSfx('rifle');
+          e.cd = 2.3;
+        } else {
+          state.bullets.push({ x: bx, y: by, vx: (toPx / dLen) * 155, vy: (toPy / dLen) * 155, dmg: 14, fromPlayer: false, exp: false, rad: 0, col: '#ff4d24', life: 2.2 });
+          AudioEngine.playSfx(e.type === 'turret' || e.type === 'jeep' || e.type === 'heli' ? 'heavymg' : 'rifle');
+          if (e.type === 'heli') {
+            state.grenades.push({ x: bx, y: by + 8, vx: toPx * 0.25, vy: 15, fuse: 1.2, fromPlayer: false, dmg: 24, rad: 34 });
+          }
+          e.cd = e.type === 'turret' ? 1.35 : 1.75;
+        }
+      }
+    }
+
+    // Update Boss
+    if (state.boss && state.boss.active && !state.boss.defeated) {
+      const b = state.boss;
+      if (b.flash > 0) b.flash -= dt;
+      b.t += dt * (1 + (b.phase - 1) * 0.35);
+      b.x = b.homeX + Math.sin(b.t * 0.9) * 84;
+      if (b.type === 'gunship') b.y = b.homeY + Math.sin(b.t * 1.9) * 18;
+
+      b.cd -= dt * diff.fireRate;
+      if (b.cd <= 0) {
+        const bx = b.x + b.w / 2;
+        const by = b.y + b.h / 2;
+        const baseAng = Math.atan2((p.y + p.h / 2) - by, (p.x + p.w / 2) - bx);
+        const pat = b.pattern++ % 3;
+
+        if (pat === 0) {
+          const count = 3 + b.phase * 2;
+          for (let i = 0; i < count; i++) {
+            const ang = baseAng - 0.42 + (0.84 * i) / (count - 1);
+            state.bullets.push({ x: bx, y: by, vx: Math.cos(ang) * 160, vy: Math.sin(ang) * 160, dmg: 15, fromPlayer: false, exp: false, rad: 0, col: '#ff5224', life: 2.5 });
+          }
+          AudioEngine.playSfx('heavymg');
+        } else if (pat === 1) {
+          const missiles = b.phase >= 3 ? 3 : 2;
+          for (let i = 0; i < missiles; i++) {
+            const ang = baseAng + (i - (missiles - 1) / 2) * 0.22;
+            state.bullets.push({ x: bx, y: by, vx: Math.cos(ang) * 135, vy: Math.sin(ang) * 135, dmg: 22, fromPlayer: false, exp: true, rad: 28, col: '#ff961a', life: 2.8 });
+          }
+          AudioEngine.playSfx('rocket');
+        } else {
+          const bombs = b.phase >= 2 ? 3 : 2;
+          for (let i = 0; i < bombs; i++) {
+            const vx = (i - (bombs - 1) / 2) * 65 - 35;
+            state.grenades.push({ x: bx, y: by + 6, vx, vy: b.type === 'tank' ? -165 : -25, fuse: 1.35, fromPlayer: false, dmg: 24, rad: 34 });
+          }
+          AudioEngine.playSfx('jump');
+        }
+        b.cd = Math.max(0.75, 1.85 - (b.phase - 1) * 0.4);
+      }
+    }
+
+    // Update Bullets
+    for (let i = state.bullets.length - 1; i >= 0; i--) {
+      const b = state.bullets[i];
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.life -= dt;
+      let hit = b.life <= 0 || b.x < state.camX - 40 || b.x > state.camX + VW + 40 || b.y < -30 || b.y > VH + 20;
+
+      if (!hit && isOverSolidGround(b.x) && b.y >= GROUND_Y) {
+        hit = true;
+        if (b.exp) spawnExplosion(b.x, b.y, b.rad, b.dmg, b.fromPlayer);
+        else state.vfx.push({ kind: 'spark', x: b.x, y: b.y, t: 0, dur: 0.1 });
+      }
+
+      if (!hit && b.fromPlayer) {
+        for (const e of state.enemies) {
+          if (e.hp > 0 && b.x >= e.x && b.x <= e.x + e.w && b.y >= e.y && b.y <= e.y + e.h) {
+            if (b.exp) spawnExplosion(b.x, b.y, b.rad, b.dmg, true);
+            else { damageEnemy(e, b.dmg, false, true); state.vfx.push({ kind: 'spark', x: b.x, y: b.y, t: 0, dur: 0.1 }); }
+            hit = true; break;
+          }
+        }
+        if (!hit && state.boss && state.boss.active && !state.boss.defeated) {
+          const bs = state.boss;
+          if (b.x >= bs.x && b.x <= bs.x + bs.w && b.y >= bs.y && b.y <= bs.y + bs.h) {
+            if (b.exp) spawnExplosion(b.x, b.y, b.rad, b.dmg, true);
+            else { damageBoss(b.dmg, false); state.vfx.push({ kind: 'spark', x: b.x, y: b.y, t: 0, dur: 0.1 }); }
+            hit = true;
+          }
+        }
+        if (!hit) {
+          for (const pr of state.props) {
+            if (pr.hp > 0 && b.x >= pr.x && b.x <= pr.x + pr.w && b.y >= pr.y && b.y <= pr.y + pr.h) {
+              if (b.exp) spawnExplosion(b.x, b.y, b.rad, b.dmg, true);
+              else damageProp(pr, b.dmg);
+              hit = true; break;
+            }
+          }
+        }
+        if (!hit) {
+          for (const pow of state.pows) {
+            if (!pow.freed && b.x >= pow.x && b.x <= pow.x + 16 && b.y >= pow.y && b.y <= pow.y + 20) {
+              rescuePow(pow); hit = true; break;
+            }
+          }
+        }
+      } else if (!hit && !b.fromPlayer) {
+        if (b.x >= p.x && b.x <= p.x + p.w && b.y >= p.y && b.y <= p.y + p.h) {
+          if (b.exp) spawnExplosion(b.x, b.y, b.rad, b.dmg, false);
+          else damagePlayer(b.dmg);
+          hit = true;
+        }
+      }
+
+      if (hit) state.bullets.splice(i, 1);
+    }
+
+    // Update Grenades
+    for (let i = state.grenades.length - 1; i >= 0; i--) {
+      const g = state.grenades[i];
+      g.vy += 460 * dt;
+      g.x += g.vx * dt;
+      g.y += g.vy * dt;
+      g.fuse -= dt;
+
+      if (isOverSolidGround(g.x) && g.y >= GROUND_Y - 3) {
+        g.y = GROUND_Y - 3;
+        g.vy = -Math.abs(g.vy) * 0.45;
+        g.vx *= 0.72;
+      }
+
+      if (g.fuse <= 0 || g.y > VH + 20) {
+        spawnExplosion(g.x, g.y, g.rad, g.dmg, g.fromPlayer);
+        state.grenades.splice(i, 1);
+      }
+    }
+
+    // Update Props Flash & VFX
+    for (const pr of state.props) if (pr.flash > 0) pr.flash -= dt;
+    updateVfx(dt);
+
+    // Camera follow with forward look-ahead & pixel snapping
+    const targetCamX = state.arenaLockX !== null
+      ? state.arenaLockX
+      : Math.max(0, Math.min(state.worldWidth - VW, p.x - 105 + p.facing * 32));
+    state.camX += (targetCamX - state.camX) * Math.min(1, dt * 6.5);
+  }
+
+  function updateVfx(dt) {
+    for (let i = state.vfx.length - 1; i >= 0; i--) {
+      state.vfx[i].t += dt;
+      if (state.vfx[i].t >= state.vfx[i].dur) state.vfx.splice(i, 1);
+    }
+  }
+
+  // =========================================================================
+  // 16-BIT PIXEL ART RENDERER (Angkor Wat, Cambodian Forest, Khmer Rambo)
+  // =========================================================================
+  function px(x, y, w, h, c) {
+    ctx.fillStyle = c;
+    ctx.fillRect(Math.floor(x), Math.floor(y), Math.floor(w), Math.floor(h));
+  }
+
+  function drawPrang(cx, baseY, halfW, height, body, hi, trim) {
+    for (let dy = 0; dy < height; dy++) {
+      const w = Math.max(1, Math.round(halfW * Math.pow(1 - dy / height, 0.65)) + (dy % 5 === 0 ? 1 : 0));
+      px(cx - w, baseY - dy, w * 2 + 1, 1, body);
+      if (w > 2) {
+        px(cx - w + 1, baseY - dy, 1, 1, hi);
+        if (dy % 6 === 0) px(cx - w + 1, baseY - dy, w * 2 - 1, 1, trim);
+      }
+    }
+    px(cx, baseY - height - 4, 1, 5, trim);
+  }
+
+  function drawBackdrop(camX) {
+    const isBoss = state.boss && state.boss.active;
+    const isS2 = state.stage === 2;
+    const bands = isBoss
+      ? ['#241226', '#4a1b2e', '#7e2a24', '#bd4e22', '#e88b32']
+      : isS2
+        ? ['#1b1830', '#39264a', '#6b3650', '#a8523d', '#d6834b']
+        : ['#33244d', '#6b3652', '#b85738', '#eb8f38', '#f9c761'];
+
+    const horizon = 132;
+    for (let y = 0; y < horizon; y++) {
+      const idx = Math.min(bands.length - 1, Math.floor((y / horizon) * bands.length));
+      px(0, y, VW, 1, bands[idx]);
+    }
+
+    // Golden sun
+    const sunX = 160, sunY = 74;
+    for (let dy = -20; dy <= 20; dy += 2) {
+      for (let dx = -20; dx <= 20; dx += 2) {
+        const d = Math.hypot(dx, dy);
+        if (d <= 20) px(sunX + dx, sunY + dy, 2, 2, d < 14 ? '#fff0ad' : '#ffd16b');
+      }
+    }
+
+    // Angkor Wat 5-Tower Silhouette (slow parallax)
+    const bx = 175 - Math.floor((camX * 0.08) % 90);
+    const body = '#261f2b', hi = '#523b3d', trim = '#ad753d';
+    px(bx - 88, horizon - 12, 176, 12, body);
+    px(bx - 70, horizon - 21, 140, 9, body);
+    px(bx - 50, horizon - 29, 100, 8, body);
+    px(bx - 88, horizon - 12, 176, 1, trim);
+    drawPrang(bx, horizon - 29, 14, 42, body, hi, trim);
+    drawPrang(bx - 32, horizon - 21, 10, 30, body, hi, trim);
+    drawPrang(bx + 32, horizon - 21, 10, 30, body, hi, trim);
+    drawPrang(bx - 62, horizon - 12, 8, 22, body, hi, trim);
+    drawPrang(bx + 62, horizon - 12, 8, 22, body, hi, trim);
+
+    // Moat shimmer
+    px(0, horizon, VW, VH - horizon, '#1c2b3d');
+    for (let y = horizon + 2; y < GROUND_Y; y += 4) {
+      const wv = Math.round(Math.sin(state.tick * 0.08 + y) * 3);
+      px(sunX - 18 + wv, y, 36, 1, 'rgba(255,214,112,0.28)');
+    }
+
+    // Cambodian Forest, Sugar Palms (Thnot) & Mossy Ruins Midground
+    const midOff = Math.floor(camX * 0.35);
+    for (let x = 0; x < VW; x += 4) {
+      const wx = x + midOff;
+      const fh = 18 + Math.round(Math.sin(wx * 0.05) * 6 + Math.cos(wx * 0.13) * 4);
+      px(x, GROUND_Y - fh, 4, fh, '#153320');
+      px(x, GROUND_Y - fh, 4, 3, '#225430');
+    }
+
+    // Repeating Sugar Palm trees + Ta Prohm sandstone arches
+    const firstChunk = Math.floor(midOff / 160);
+    for (let c = firstChunk; c <= firstChunk + 3; c++) {
+      const sx = c * 160 - midOff;
+      // Palm
+      const px0 = sx + 28;
+      for (let y = 0; y < 56; y += 2) {
+        px(px0 + Math.round(Math.sin(y * 0.07 + c) * 2), GROUND_Y - y, 3, 2, '#332419');
+      }
+      const cx = px0 + Math.round(Math.sin(56 * 0.07 + c) * 2), cy = GROUND_Y - 56;
+      for (let a = 0; a < 360; a += 45) {
+        const r = a * Math.PI / 180;
+        for (let d = 2; d <= 12; d += 2) px(cx + Math.cos(r) * d, cy + Math.sin(r) * d * 0.7, 2, 2, d < 7 ? '#21522e' : '#38753d');
+      }
+      // Mossy temple arch
+      const rx = sx + 96;
+      px(rx, GROUND_Y - 36, 7, 36, '#4d473d');
+      px(rx + 24, GROUND_Y - 36, 7, 36, '#4d473d');
+      px(rx - 3, GROUND_Y - 42, 37, 6, '#4d473d');
+      px(rx - 2, GROUND_Y - 43, 35, 3, '#2d6931');
+      px(rx + 5, GROUND_Y - 36, 2, 16, '#2d6931');
+    }
+  }
+
+  function drawKhmerRambo(p, sx, sy) {
+    if (p.dead) return;
+    if (p.invuln > 0 && Math.floor(state.tick / 3) % 2 === 0) return;
+
+    ctx.save();
+    ctx.translate(Math.floor(sx + p.w / 2), Math.floor(sy));
+    if (p.facing < 0) ctx.scale(-1, 1);
+
+    const yOff = p.crouch ? -7 : 0;
+    const step = p.grounded && Math.abs(p.vx) > 10 ? (Math.floor(p.anim) % 2) : 0;
+
+    // Legs & boots
+    if (p.crouch) {
+      px(-5, 9, 5, 4, '#33472b'); px(1, 9, 5, 4, '#33472b');
+      px(-5, 13, 4, 2, '#2b2119'); px(1, 13, 5, 2, '#2b2119');
+    } else {
+      px(-4, 16, 3, 6, '#33472b'); px(1, 16 + step, 3, 6 - step, '#33472b');
+      px(-5, 22, 4, 2, '#2b2119'); px(1, 22, 4, 2, '#2b2119');
+    }
+
+    // Olive vest + gold ammo belt
+    px(-4, 8 + yOff, 8, 8, '#3d5c33');
+    px(-3, 9 + yOff, 6, 6, '#577a42');
+    for (let i = 0; i < 5; i++) px(-3 + i, 9 + yOff + i, 1, 1, '#ebc238');
+
+    // Khmer Krama checkered neck scarf
+    for (let k = -4; k < 4; k++) {
+      px(k, 7 + yOff, 1, 1, (k & 1) ? '#f5f0e6' : '#d62429');
+      px(k, 8 + yOff, 1, 1, (k & 1) ? '#d62429' : '#f5f0e6');
+    }
+
+    // Arms & Head
+    px(-6, 9 + yOff, 2, 5, '#c28557');
+    px(4, 9 + yOff, 3, 4, '#c28557');
+    px(-3, 2 + yOff, 6, 5, '#c28557');
+    px(-3, 0 + yOff, 6, 2, '#1a171a');
+    px(1, 4 + yOff, 1, 1, '#1a171a');
+
+    // Iconic Khmer Krama Checkered Headband + Flowing Cloth Tail
+    for (let k = -4; k < 4; k++) {
+      px(k, 2 + yOff, 1, 1, (k & 1) ? '#f5f0e6' : '#d62429');
+      px(k, 3 + yOff, 1, 1, (k & 1) ? '#d62429' : '#f5f0e6');
+    }
+    const wave = Math.sin(state.tick * 0.25) > 0 ? 1 : 0;
+    px(-5, 3 + yOff, 1, 1, '#d62429');
+    px(-6, 3 + yOff + wave, 1, 1, '#f5f0e6');
+    px(-7, 4 + yOff + wave, 1, 1, '#d62429');
+    px(-8, 4 + yOff + wave, 1, 1, '#f5f0e6');
+
+    // Weapon
+    px(1, 10 + yOff, 10, 3, p.weapon === 'firebow' ? '#8c6229' : '#42474f');
+    px(3, 10 + yOff, 7, 1, p.weapon === 'firebow' ? '#ff8c1a' : '#7a858f');
+
+    // Shield glow ring
+    if (p.shield > 0) {
+      ctx.strokeStyle = 'rgba(89, 224, 255, 0.75)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(-9.5, -1.5, 19, p.h + 3);
+    }
+
+    ctx.restore();
+  }
+
+  function render() {
+    const sx = state.shakeT > 0 ? (Math.random() - 0.5) * state.shakeMag * 2 : 0;
+    const sy = state.shakeT > 0 ? (Math.random() - 0.5) * state.shakeMag * 2 : 0;
+    const camX = Math.floor(state.camX);
+
+    ctx.save();
+    ctx.translate(Math.floor(sx), Math.floor(sy));
+
+    drawBackdrop(camX);
+
+    // Jungle river pits
+    for (const pit of state.pits) {
+      const x = pit.x1 - camX;
+      px(x, GROUND_Y + 6, pit.x2 - pit.x1, VH - GROUND_Y, '#1a4766');
+      px(x, GROUND_Y + 6, pit.x2 - pit.x1, 2, '#73c7d9');
+    }
+
+    // Angkor mossy sandstone ground
+    for (const span of state.groundSpans) {
+      const x1 = Math.max(span.x1, camX - 16);
+      const x2 = Math.min(span.x2, camX + VW + 16);
+      for (let gx = Math.floor(x1 / 16) * 16; gx < x2; gx += 16) {
+        const rx = gx - camX;
+        const w = Math.min(16, span.x2 - gx);
+        if (w <= 0) continue;
+        px(rx, GROUND_Y, w, VH - GROUND_Y, '#6b5e4d');
+        px(rx, GROUND_Y, w, 4, '#338038');
+        px(rx, GROUND_Y, w, 2, '#52a347');
+        px(rx, GROUND_Y + 10, w, 1, '#29241f');
+        px(rx + 7, GROUND_Y + 4, 1, 6, '#29241f');
+      }
+    }
+
+    // Bamboo one-way platforms
+    for (const pl of state.platforms) {
+      const rx = pl.x1 - camX;
+      const w = pl.x2 - pl.x1;
+      if (rx + w < 0 || rx > VW) continue;
+      px(rx, pl.y, w, 5, '#947538');
+      px(rx, pl.y, w, 2, '#bd9e52');
+      for (let bx = rx + 4; bx < rx + w - 2; bx += 14) px(bx, pl.y, 2, 5, '#52381f');
+    }
+
+    // Checkpoints
+    for (const cp of state.checkpoints) {
+      const rx = cp.x - camX;
+      if (rx < -20 || rx > VW + 20) continue;
+      px(rx, cp.y + 6, 8, 22, '#756652');
+      px(rx - 2, cp.y + 4, 12, 3, '#756652');
+      px(rx + 1, cp.y - 1, 6, 5, cp.lit ? (state.tick % 10 < 5 ? '#ffd138' : '#ff9421') : '#383636');
+    }
+
+    // Props
+    for (const pr of state.props) {
+      if (pr.hp <= 0) continue;
+      const rx = pr.x - camX;
+      if (rx < -20 || rx > VW + 20) continue;
+      if (pr.flash > 0) { px(rx, pr.y, pr.w, pr.h, '#fff4cc'); continue; }
+      if (pr.kind === 'barrel') {
+        px(rx, pr.y, pr.w, pr.h, '#d62924');
+        px(rx, pr.y + 4, pr.w, 2, '#f5cc2e');
+        px(rx, pr.y + 11, pr.w, 2, '#f5cc2e');
+      } else if (pr.kind === 'stone') {
+        px(rx, pr.y, pr.w, pr.h, '#857359');
+        px(rx, pr.y, pr.w, 3, '#3d8038');
+      } else {
+        px(rx, pr.y, pr.w, pr.h, '#94612e');
+        px(rx + 2, pr.y + 2, pr.w - 4, pr.h - 4, '#754a24');
+      }
+    }
+
+    // POW Cages
+    for (const pow of state.pows) {
+      const rx = pow.x - camX;
+      if (rx < -20 || rx > VW + 20) continue;
+      px(rx + 5, pow.y + 9, 6, 9, '#e0d6b8');
+      px(rx + 6, pow.y + 5, 4, 4, '#c28557');
+      px(rx + 5, pow.y + 9, 6, 2, '#d1292e');
+      if (!pow.freed) {
+        px(rx, pow.y, 16, 2, '#9e8038');
+        px(rx, pow.y + 18, 16, 2, '#9e8038');
+        for (let bx = rx + 1; bx <= rx + 14; bx += 4) px(bx, pow.y + 2, 2, 16, '#9e8038');
+      }
+    }
+
+    // Mines
+    for (const m of state.mines) {
+      const rx = m.x - camX;
+      if (rx < -16 || rx > VW + 16) continue;
+      px(rx, m.y + 2, 10, 4, '#3d4738');
+      px(rx + 3, m.y, 4, 2, m.armed && state.tick % 6 < 3 ? '#ffea2b' : '#f22b24');
+    }
+
+    // Pickups
+    for (const pk of state.pickups) {
+      const rx = pk.x - camX;
+      if (rx < -16 || rx > VW + 16) continue;
+      const bob = Math.round(Math.sin(state.tick * 0.14 + pk.x) * 2);
+      const col = pk.type === 'medkit' ? '#f2f2f2' : (pk.type === '1up' ? '#f2c72e' : (pk.type === 'shield' ? '#40c7f5' : (pk.type === 'grenades' ? '#3d8f3d' : '#d13329')));
+      px(rx, pk.y + bob, 12, 12, col);
+      px(rx + 4, pk.y + bob + 2, 4, 8, pk.type === 'medkit' ? '#e62424' : '#ffeb59');
+      px(rx + 2, pk.y + bob + 4, 8, 4, pk.type === 'medkit' ? '#e62424' : '#ffeb59');
+    }
+
+    // Enemies
+    for (const e of state.enemies) {
+      if (e.hp <= 0) continue;
+      const rx = e.x - camX;
+      if (rx < -60 || rx > VW + 60) continue;
+
+      if (e.type === 'sniper' && e.cd < 0.7 && state.player && !state.player.dead) {
+        ctx.strokeStyle = 'rgba(255, 35, 35, 0.55)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(rx + e.w / 2, e.y + 8);
+        ctx.lineTo(state.player.x - camX + 6, state.player.y + 10);
+        ctx.stroke();
+      }
+
+      if (e.flash > 0) { px(rx, e.y, e.w, e.h, '#fff4cc'); continue; }
+
+      if (e.type === 'turret') {
+        px(rx, e.y + 10, 22, 8, '#524d42');
+        px(rx + 4, e.y + 3, 14, 7, '#3d4d38');
+        px(e.dir < 0 ? rx - 5 : rx + 16, e.y + 5, 9, 3, '#2e2e33');
+      } else if (e.type === 'jeep') {
+        px(rx + 2, e.y + 5, 36, 10, '#425733');
+        px(rx + 10, e.y, 16, 6, '#262e24');
+        px(rx + 5, e.y + 15, 7, 7, '#1c1c1e');
+        px(rx + 28, e.y + 15, 7, 7, '#1c1c1e');
+      } else if (e.type === 'heli') {
+        const rw = state.tick % 4 < 2 ? 44 : 28;
+        px(rx + 23 - rw / 2, e.y, rw, 2, '#242429');
+        px(rx + 8, e.y + 4, 28, 12, '#3d4d38');
+        px(rx + 10, e.y + 7, 10, 5, '#59b8d9');
+        px(rx + 36, e.y + 7, 10, 4, '#d93329');
+      } else {
+        const uCol = e.type === 'sniper' ? '#384d57' : (e.type === 'grenadier' ? '#755229' : (e.type === 'heavy' ? '#424752' : '#613d38'));
+        px(rx + 3, e.y + 14, 3, 8, uCol); px(rx + 8, e.y + 14, 3, 8, uCol);
+        px(rx + 3, e.y + 7, 8, 8, uCol);
+        px(rx + 4, e.y + 2, 6, 5, '#c79975');
+        px(rx + 3, e.y, 8, 3, '#38472e');
+        if (e.type === 'heavy') px(e.dir < 0 ? rx - 1 : rx + 14, e.y + 4, 4, 15, '#596675');
+      }
+    }
+
+    // Boss
+    if (state.boss && state.boss.active && !state.boss.defeated) {
+      const b = state.boss;
+      const rx = b.x - camX;
+      if (b.flash > 0) {
+        px(rx, b.y, b.w, b.h, '#fff4cc');
+      } else if (b.type === 'gunship') {
+        const rw = state.tick % 4 < 2 ? 64 : 42;
+        px(rx + 31 - rw / 2, b.y, rw, 2, '#1f1f24');
+        px(rx + 29, b.y + 2, 4, 5, '#1f1f24');
+        px(rx + 10, b.y + 7, 38, 15, '#384a33');
+        px(rx + 46, b.y + 10, 16, 6, '#384a33');
+        px(rx + 58, b.y + 6, 4, 10, '#e03329');
+        px(rx + 12, b.y + 10, 12, 6, '#59b8d9');
+        px(rx + 16, b.y + 22, 16, 4, '#e03329');
+      } else {
+        px(rx + 2, b.y + 23, 58, 11, '#242426');
+        px(rx + 8, b.y + 12, 46, 11, '#47523d');
+        px(rx + 18, b.y + 3, 26, 9, '#47523d');
+        px(rx - 4, b.y + 6, 22, 4, '#383d42');
+        px(rx + 26, b.y + 5, 7, 4, '#f24026');
+      }
+    }
+
+    // Khmer Rambo Player
+    if (state.player) {
+      drawKhmerRambo(state.player, state.player.x - camX, state.player.y);
+    }
+
+    // Bullets & Grenades
+    for (const b of state.bullets) {
+      const rx = b.x - camX;
+      if (b.arrow) {
+        px(rx - 4, b.y - 1, 7, 2, '#a67a38');
+        px(rx + 2, b.y - 2, 4, 4, '#ff7a1a');
+      } else {
+        px(rx - 2, b.y - 1, b.exp ? 6 : 4, b.exp ? 4 : 2, b.col);
+      }
+    }
+    for (const g of state.grenades) {
+      const rx = g.x - camX;
+      px(rx - 2, g.y - 2, 5, 5, g.fuse < 0.45 && state.tick % 6 < 3 ? '#ff2424' : '#3d6b33');
+      px(rx - 1, g.y - 3, 3, 2, '#cfc452');
+    }
+
+    // VFX
+    for (const v of state.vfx) {
+      if (v.t < 0) continue;
+      const rx = v.x - camX;
+      const p = v.t / v.dur;
+      if (v.kind === 'boom') {
+        const r = Math.max(2, Math.floor(v.r + (v.maxR - v.r) * p));
+        px(rx - r, v.y - r, r * 2, r * 2, p < 0.4 ? '#fff599' : (p < 0.75 ? '#ff8c1a' : '#c92e14'));
+        if (p < 0.6) px(rx - r / 2, v.y - r / 2, r, r, '#ffffff');
+      } else if (v.kind === 'spark') {
+        px(rx - 2, v.y - 2, 5, 5, '#fff599');
+      } else if (v.kind === 'slash') {
+        px(rx - 2, v.y - 8, 5, 16, '#fff5cc');
+      }
+    }
+
+    ctx.restore();
+
+    // Retro 16-Bit Top HUD
+    if (state.player && state.mode !== 'menu') {
+      const p = state.player;
+      const w = WEAPONS[p.weapon];
+      px(0, 0, VW, 22, 'rgba(16,12,12,0.88)');
+      px(0, 21, VW, 1, '#ad753d');
+
+      px(6, 4, 54, 6, '#471919');
+      px(7, 5, Math.round(52 * (p.hp / p.maxHp)), 4, '#e03329');
+      ctx.font = 'bold 7px monospace';
+      ctx.fillStyle = '#ffebb8';
+      ctx.fillText(`HP ${p.hp}/${p.maxHp}`, 6, 18);
+
+      ctx.fillStyle = '#ffd640';
+      ctx.fillText(`LIVES x${p.lives}`, 66, 10);
+      if (p.shield > 0) {
+        ctx.fillStyle = '#59e0ff';
+        ctx.fillText('[SHIELD]', 66, 18);
+      }
+
+      const ammoStr = w.inf ? 'INF' : String(p.ammo[w.id] || 0);
+      ctx.fillStyle = '#f5f5eb';
+      ctx.fillText(`WPN:${w.name}[${ammoStr}]`, 116, 10);
+      ctx.fillStyle = '#99eb73';
+      ctx.fillText(`GRN x${p.grenades}`, 116, 18);
+
+      ctx.fillStyle = '#ffdb4d';
+      ctx.fillText(`1P ${String(state.score).padStart(6, '0')}`, 250, 10);
+      ctx.fillStyle = '#fab866';
+      ctx.fillText(`POW ${state.powsRescued}/${state.totalPows}`, 250, 18);
+
+      // Status banner
+      if (state.bannerT > 0) {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#1a120c';
+        ctx.fillText(state.banner, VW / 2 + 1, 34);
+        ctx.fillStyle = '#ffe052';
+        ctx.fillText(state.banner, VW / 2, 33);
+        ctx.textAlign = 'left';
+      }
+
+      // Contextual Boss Bar
+      if (state.boss && state.boss.active && !state.boss.defeated) {
+        const b = state.boss;
+        px(48, 154, 224, 21, 'rgba(20,10,10,0.92)');
+        ctx.strokeStyle = '#ad753d';
+        ctx.strokeRect(48.5, 154.5, 223, 20);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ffd13d';
+        ctx.fillText(`${b.name} — PHASE ${b.phase}`, VW / 2, 163);
+        ctx.textAlign = 'left';
+        px(58, 166, 204, 6, '#471414');
+        px(59, 167, Math.round(202 * (b.hp / b.maxHp)), 4, '#f54724');
+      }
+    }
+  }
+
+  // =========================================================================
+  // UI OVERLAYS & BUTTON WIRING
+  // =========================================================================
+  const menuOverlay = document.getElementById('menuOverlay');
+  const pauseOverlay = document.getElementById('pauseOverlay');
+  const endOverlay = document.getElementById('endOverlay');
+  const menuInfoBox = document.getElementById('menuInfoBox');
+
+  function updateOverlays() {
+    menuOverlay.classList.toggle('hidden', state.mode !== 'menu');
+    pauseOverlay.classList.toggle('hidden', state.mode !== 'paused');
+    const isEnd = state.mode === 'clear' || state.mode === 'gameover' || state.mode === 'victory';
+    endOverlay.classList.toggle('hidden', !isEnd);
+
+    if (isEnd) {
+      const title = document.getElementById('endTitle');
+      const body = document.getElementById('endBody');
+      const nextBtn = document.getElementById('btnNextStage');
+      const retryBtn = document.getElementById('btnRetryStage');
+
+      if (state.mode === 'clear') {
+        title.textContent = 'STAGE 1 CLEAR — ANGKOR SECURED!';
+        body.textContent = `SCORE: ${state.score}\nENEMIES DEFEATED: ${state.enemiesKilled}\nPOWs RESCUED: ${state.powsRescued}/${state.totalPows}\nTIME: ${state.stageTime.toFixed(1)}s`;
+        nextBtn.style.display = '';
+        retryBtn.style.display = 'none';
+      } else if (state.mode === 'victory') {
+        title.textContent = 'VICTORY — KHMER HERO OF ANGKOR!';
+        body.textContent = `ALL STAGES CLEARED!\nFINAL SCORE: ${state.score}\nHIGH SCORE: ${state.hiScore}\nTHE ANGKOR FOREST IS FREE!`;
+        nextBtn.style.display = 'none';
+        retryBtn.style.display = '';
+      } else {
+        title.textContent = 'GAME OVER';
+        body.textContent = `MISSION FAILED\nFINAL SCORE: ${state.score}\nHIGH SCORE: ${state.hiScore}`;
+        nextBtn.style.display = 'none';
+        retryBtn.style.display = '';
+      }
+    }
+  }
+
+  function togglePause() {
+    if (state.mode === 'playing') state.mode = 'paused';
+    else if (state.mode === 'paused') state.mode = 'playing';
+    updateOverlays();
+  }
+
+  document.getElementById('btnStart1').onclick = () => { AudioEngine.init(); buildStage(1, true); };
+  document.getElementById('btnStart2').onclick = () => { AudioEngine.init(); buildStage(2, true); };
+  document.getElementById('btnDiff').onclick = () => {
+    state.diffIdx = (state.diffIdx + 1) % DIFFICULTIES.length;
+    document.getElementById('btnDiff').textContent = `DIFFICULTY: ${DIFFICULTIES[state.diffIdx].name}`;
+    AudioEngine.playSfx('ui');
+  };
+  document.getElementById('btnScores').onclick = () => {
+    const scores = loadScores();
+    menuInfoBox.style.display = 'block';
+    menuInfoBox.innerHTML = scores.length
+      ? '<b>TOP KHMER HEROES</b><br>' + scores.map((s, i) => `${i + 1}. ${String(s.score).padStart(6, '0')} [${s.diff}] ${s.date}`).join('<br>')
+      : '<b>TOP KHMER HEROES</b><br>No scores yet — clear Angkor Forest to claim #1!';
+  };
+  document.getElementById('btnHelp').onclick = () => {
+    menuInfoBox.style.display = 'block';
+    menuInfoBox.innerHTML =
+      '<b>CONTROLS</b><br>' +
+      'A/D or Arrows: Move · W/S: 8-Dir Aim &amp; Crouch<br>' +
+      'Space/Z: Jump · S+Space: Drop Through Bamboo<br>' +
+      'J/X/Left Click: Shoot · K/G/Right Click: Grenade<br>' +
+      'L/E: Kampit Knife · Q/Tab: Switch Weapon · Shift: Aim Lock';
+  };
+  document.getElementById('btnResume').onclick = () => togglePause();
+  document.getElementById('btnRestart').onclick = () => buildStage(state.stage, false);
+  document.getElementById('btnMenuFromPause').onclick = () => { AudioEngine.stopMusic(); state.mode = 'menu'; updateOverlays(); };
+  document.getElementById('btnNextStage').onclick = () => buildStage(2, false);
+  document.getElementById('btnRetryStage').onclick = () => buildStage(state.stage, false);
+  document.getElementById('btnMenuFromEnd').onclick = () => { AudioEngine.stopMusic(); state.mode = 'menu'; updateOverlays(); };
+  document.getElementById('pauseTopBtn').onclick = () => { if (state.mode === 'playing' || state.mode === 'paused') togglePause(); };
+  document.getElementById('muteBtn').onclick = (e) => {
+    AudioEngine.muted = !AudioEngine.muted;
+    e.target.textContent = AudioEngine.muted ? 'SOUND: OFF' : 'SOUND: ON';
+  };
+  document.getElementById('volMaster').oninput = (e) => { AudioEngine.master = parseFloat(e.target.value); };
+  document.getElementById('volMusic').oninput = (e) => { AudioEngine.music = parseFloat(e.target.value); };
+  document.getElementById('volSfx').oninput = (e) => { AudioEngine.sfx = parseFloat(e.target.value); };
+
+  // =========================================================================
+  // FIXED-STEP 60 FPS GAME LOOP
+  // =========================================================================
+  let lastTs = performance.now();
+  function frame(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    update(dt);
+    render();
+    for (const k in justPressed) justPressed[k] = false;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
