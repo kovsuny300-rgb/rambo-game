@@ -2,7 +2,14 @@
 
 2D side-scrolling run-and-gun **Rambo Game** project roadmap, architecture documentation, and GitHub issue tracker — built exclusively with **Unity 2D (URP)** and **C#**.
 
-> All game code, artwork, and UI are custom-built by the repository owner following the architecture and issue tracker below.
+> **Rambo: Angkor Forest** — 16-bit retro pixel-art run-and-gun featuring a **Khmer Krama commando hero** battling across a **Cambodian jungle forest & Angkor Wat 5-tower golden skyline**.
+
+### Quick Start in Unity 6 (1-Click Build & Play)
+1. Clone this repository (`git clone https://github.com/kovsuny300-rgb/rambo-game.git`) and open the folder in **Unity Hub → Add project from disk** with **Unity 6 LTS (`6000.0`)**.
+2. In Unity's top menu bar, click **`Tools → Rambo Angkor → Build All Scenes & Assets (16-Bit Pixel)`**.
+   - Exports crisp `FilterMode.Point` (`16 PPU`) pixel-art PNGs for Khmer Rambo, Angkor Wat skyline, Cambodian forest, enemies, bosses, and props.
+   - Generates all Weapon & Difficulty `ScriptableObject` assets and builds `MainMenu.unity`, `Stage01_AngkorForest.unity`, and `Stage02_TempleOutpost.unity` into Build Settings.
+3. Press **Play** in Unity! (Controls: `A/D` or Arrows Move, `W/S` 8-Dir Aim/Crouch, `Space/Z` Jump, `S+Space` Drop Through Bamboo Bridge, `J/X/Left Click` Shoot, `K/G/Right Click` Frag Grenade, `L/E` Khmer Kampit Knife, `Q/Tab` Switch Weapon, `Shift` Aim Lock, `Esc/P` Pause.)
 
 ---
 
